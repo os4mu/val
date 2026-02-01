@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@400;600&display=swap');
+
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: #ffe6e6;
+            font-family: 'Poppins', sans-serif; /* Clean modern font */
+            overflow: hidden;
+        }
+
+        .container {
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            color: #ff4d4d;
+            font-family: 'Dancing Script', cursive; /* Fancy font for title */
+            font-size: 3rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+            line-height: 1.2;
+        }
+
+        .gif-container img {
+            max-width: 100%;
+            height: auto;
+            max-height: 280px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+            box-shadow: 0 8px 15px rgba(0,0,0,0.15);
+        }
+
+        .buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+            position: relative;
+            min-height: 60px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            white-space: nowrap;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 600;
+        }
+
+        #yesBtn {
+            background-color: #ff4d4d;
+            color: white;
+            z-index: 20;
+        }
+
+        #yesBtn:hover {
+            background-color: #e60000;
+            transform: scale(1.05);
+        }
+
+        #noBtn {
+            background-color: white;
+            color: #ff4d4d;
+            border: 2px solid #ff4d4d;
+            z-index: 10;
+        }
+
+        /* --- Success Section --- */
+        #successMessage {
+            display: none;
+            animation: popIn 0.5s ease;
+            text-align: center;
+        }
+
+        #successMessage img {
+            max-width: 80%;
+            height: auto;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* --- The Note Button --- */
+        .note-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            margin-top: 15px;
+            border: none;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+            animation: pulse 2s infinite;
+        }
+
+        .note-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* --- The Improved Note Card --- */
+        #dateDetails {
+            display: none;
+            background: #fff;
+            border: 2px dashed #ffb6c1;
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            max-width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: left;
+            position: relative;
+        }
+
+        #dateDetails::before {
+            content: "❤️";
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 30px;
+            background: #ffe6e6;
+            padding: 0 10px;
+        }
+
+        .detail-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 8px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .icon {
+            font-size: 1.5rem;
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .label {
+            font-size: 0.9rem;
+            color: #888;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .value {
+            font-size: 1.1rem;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .highlight-text {
+            color: #ff4d4d;
+            font-weight: bold;
+            background-color: #ffe6e6;
+            padding: 2px 8px;
+            border-radius: 5px;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 15px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            color: #ff4d4d;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 107, 107, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 107, 0); }
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2.2rem; }
+            button { padding: 12px 25px; font-size: 1rem; }
+            .gif-container img { max-height: 200px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="questionSection">
+            <div class="gif-container">
+                <img id="mainImage" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbmM2Z205Y3Z6a2dwb2t3b2p5a3J6aG16aG16aG16aG16aG16aSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9cw/cLS1cfxvGOPVpf9g3y/giphy.gif" alt="Cute Bear">
+            </div>
+            <h1 id="mainTitle">Will you be my Valentine? 🌹</h1>
+            <div class="buttons">
+                <button id="yesBtn" onclick="acceptProposal()">Yes</button>
+                <button id="noBtn" onclick="handleNoInteraction()">No</button>
+            </div>
+        </div>
+
+        <div id="successMessage">
+            <h1>Yay! See you on the 14th! ❤️</h1>
+            <img src="https://media.giphy.com/media/26BRv0ThflsHCqDrG/giphy.gif" alt="Celebration">
+            
+            <br>
+            
+            <button class="note-btn" onclick="toggleNote()">✨ Click for Date Details ✨</button>
+            
+            <div id="dateDetails">
+                
+                <div class="detail-row">
+                    <span class="icon">📅</span>
+                    <div>
+                        <span class="label">Date</span>
+                        <span class="value">February 14 (Valentine's)</span>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="icon">👗</span>
+                    <div>
+                        <span class="label">Dress Code</span>
+                        <span class="value highlight-text">Wear Red 💃</span>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="icon">⏰</span>
+                    <div>
+                        <span class="label">Time</span>
+                        <span class="value">1:30 PM - 2:00 PM</span>
+                    </div>
+                </div>
+
+                <div class="detail-row">
+                    <span class="icon">📍</span>
+                    <div>
+                        <span class="label">Location</span>
+                        <span class="value">It's a Surprise! 🤫 (I'll plan)</span>
+                    </div>
+                </div>
+
+                <div class="footer-note">
+                    See you my beautiful baby! 😘
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tagalog Phrases
+        const noMessages = [
+            "Ayaw?", "Weh? Di nga?", "Sure ka na dyan?", "Luh, isip ulit!", 
+            "Last chance na to!", "Wag naman ganyan!", "Sige ka, iiyak ako!", 
+            "Hala, grabe siya oh!", "Parang awa mo na!", "Ang cold mo naman!", 
+            "Baka pwedeng magbago isip?", "Final answer na ba?", 
+            "Nananakit ka eh :(", "Luh, sige na please?", "Wag na magpakipot!", 
+            "Choosy pa eh!"
+        ];
+
+        const sadGifs = [
+            "https://media0.giphy.com/media/v1.Y2lkPTZjMDliOTUydHp4MHZveW5odjdzZTFtMXV1ODlpMWswMDA2Z3c4azA1bHpoOTUwZyZlcD12MV9naWZzX3NlYXJjaCZjdD1n/7AzEXdIb1wyCTWJntb/giphy.gif",
+            "https://media.giphy.com/media/d2lcHJTG5Tscg/giphy.gif",
+            
+        ];
+
+        let messageIndex = 0;
+        let fontSize = 1.2;
+
+        function handleNoInteraction() {
+            const noBtn = document.getElementById('noBtn');
+            const yesBtn = document.getElementById('yesBtn');
+            const mainImage = document.getElementById('mainImage');
+
+            // 1. Change Text & Image
+            messageIndex = (messageIndex + 1) % noMessages.length;
+            noBtn.innerText = noMessages[messageIndex];
+            const randomGif = sadGifs[Math.floor(Math.random() * sadGifs.length)];
+            mainImage.src = randomGif;
+
+            // 2. Grow Yes Button
+            fontSize += 0.5;
+            yesBtn.style.fontSize = `${fontSize}rem`;
+            yesBtn.style.padding = `${fontSize * 0.5}rem ${fontSize * 1}rem`;
+
+            // 3. Full Screen Takeover
+            if (fontSize > 5) {
+                yesBtn.style.position = 'fixed';
+                yesBtn.style.top = '0';
+                yesBtn.style.left = '0';
+                yesBtn.style.width = '100vw';
+                yesBtn.style.height = '100vh';
+                yesBtn.style.display = 'flex';
+                yesBtn.style.justifyContent = 'center';
+                yesBtn.style.alignItems = 'center';
+                yesBtn.style.fontSize = '3rem';
+                yesBtn.style.zIndex = '1000';
+                noBtn.style.display = 'none';
+            }
+        }
+
+        function acceptProposal() {
+            document.getElementById('questionSection').style.display = 'none';
+            document.getElementById('successMessage').style.display = 'block';
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
+        function toggleNote() {
+            const note = document.getElementById('dateDetails');
+            if (note.style.display === 'none' || note.style.display === '') {
+                note.style.display = 'block';
+                // Small animation to scroll to note if on mobile
+                note.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                note.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
